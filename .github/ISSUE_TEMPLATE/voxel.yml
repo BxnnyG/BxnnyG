@@ -1,0 +1,31 @@
+name: 🧱 bxnnycraft move
+description: Place or dig a block in the voxel world on my profile.
+title: "voxel"
+labels: [voxel]
+body:
+  - type: markdown
+    attributes:
+      value: "Pick a block and hit **Submit**. A bot builds it in about a minute and closes this issue."
+  - type: input
+    id: x
+    attributes: { label: X, description: "0 to 7" }
+    validations: { required: true }
+  - type: input
+    id: y
+    attributes: { label: Y, description: "0 to 7" }
+    validations: { required: true }
+  - type: dropdown
+    id: action
+    attributes:
+      label: Action
+      options: [place, dig]
+      default: 0
+    validations: { required: true }
+  - type: dropdown
+    id: block
+    attributes:
+      label: Block
+      description: "Ignored when digging. TNT clears the top of the 3×3 around it."
+      options: [grass, dirt, stone, sand, water, wood, leaves, glass, gold, torch, tnt]
+      default: 0
+    validations: { required: true }

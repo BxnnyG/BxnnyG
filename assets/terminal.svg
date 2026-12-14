@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" width="820" height="300" role="img" aria-label="bxnny terminal: whoami, projects, stack">
+  <style>
+    .t { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; font-size: 15px; fill: #c9d1d9; white-space: pre; }
+    .p { fill: #7ee787; } .h { fill: #79c0ff; } .d { fill: #8b949e; } .a { fill: #ff7b72; } .y { fill: #e3b341; } .m { fill: #d2a8ff; }
+    .cur { fill: #c9d1d9; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .glow { animation: pulse 3s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: .35; } 50% { opacity: .9; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ee787"/><stop offset=".5" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/>
+    </linearGradient>
+    <!-- one clip per typed line: width grows in steps of one character (≈9px) -->
+    <clipPath id="c1"><rect x="0" y="0" height="300" width="0"><animate attributeName="width" from="0" to="820" dur="0.5s" begin="0.4s" fill="freeze" calcMode="discrete" values="0;99;117;135;153;171;189;820" keyTimes="0;.14;.28;.42;.56;.7;.84;1"/></rect></clipPath>
+    <clipPath id="c2"><rect x="0" y="0" height="300" width="0"><animate attributeName="width" dur="0.7s" begin="2.2s" fill="freeze" calcMode="discrete" values="0;99;117;135;153;171;189;207;225;243;261;279;297;315;820" keyTimes="0;.07;.14;.21;.28;.35;.42;.49;.56;.63;.7;.77;.84;.91;1"/></rect></clipPath>
+    <clipPath id="c3"><rect x="0" y="0" height="300" width="0"><animate attributeName="width" dur="0.6s" begin="4.4s" fill="freeze" calcMode="discrete" values="0;99;117;135;153;171;189;207;225;243;261;820" keyTimes="0;.09;.18;.27;.36;.45;.54;.63;.72;.81;.9;1"/></rect></clipPath>
+  </defs>
+
+  <rect x="1" y="1" width="818" height="298" rx="12" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.5" class="glow"/>
+  <rect x="1" y="1" width="818" height="298" rx="12" fill="none" stroke="#30363d"/>
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/><circle cx="44" cy="22" r="6" fill="#ffbd2e"/><circle cx="64" cy="22" r="6" fill="#27c93f"/>
+  <text x="410" y="27" text-anchor="middle" class="t d" style="font-size:13px">bxnny@cachyos: ~</text>
+  <line x1="1" y1="40" x2="819" y2="40" stroke="#30363d"/>
+
+  <!-- line 1: whoami -->
+  <g clip-path="url(#c1)"><text x="24" y="74" class="t"><tspan class="p">❯ </tspan><tspan class="h">~ </tspan>whoami</text></g>
+  <text x="24" y="98" class="t" opacity="0">bxnny <tspan class="d">— builds tools for the things I run myself</tspan>
+    <animate attributeName="opacity" to="1" dur="0.01s" begin="1.3s" fill="freeze"/></text>
+
+  <!-- line 2: ls -->
+  <g clip-path="url(#c2)"><text x="24" y="134" class="t"><tspan class="p">❯ </tspan><tspan class="h">~ </tspan>ls ~/projects</text></g>
+  <text x="24" y="158" class="t" opacity="0"><tspan class="h">sordino/</tspan>   <tspan class="h">matrixctrl/</tspan>   <tspan class="h">opnsense-lens/</tspan>   <tspan class="h">superhet/</tspan>   <tspan class="m">horizon-mods/</tspan>
+    <animate attributeName="opacity" to="1" dur="0.01s" begin="3.3s" fill="freeze"/></text>
+
+  <!-- line 3: cat stack -->
+  <g clip-path="url(#c3)"><text x="24" y="194" class="t"><tspan class="p">❯ </tspan><tspan class="h">~ </tspan>cat stack</text></g>
+  <text x="24" y="218" class="t" opacity="0"><tspan class="a">rust</tspan> · <tspan class="h">go</tspan> · <tspan class="y">python</tspan> · <tspan class="m">php</tspan> · c++   <tspan class="d">on</tspan>  pipewire · matrix · opnsense · ansible
+    <animate attributeName="opacity" to="1" dur="0.01s" begin="5.3s" fill="freeze"/></text>
+
+  <!-- prompt with blinking cursor -->
+  <g opacity="0">
+    <text x="24" y="254" class="t"><tspan class="p">❯ </tspan><tspan class="h">~ </tspan></text>
+    <rect x="62" y="241" width="9" height="17" class="cur"/>
+    <animate attributeName="opacity" to="1" dur="0.01s" begin="6s" fill="freeze"/>
+  </g>
+</svg>

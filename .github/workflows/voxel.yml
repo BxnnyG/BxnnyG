@@ -1,0 +1,53 @@
+name: voxel
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: voxel
+  cancel-in-progress: false
+jobs:
+  move:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'voxel')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: apply
+        if: github.event_name == 'issues'
+        run: python3 scripts/voxel.py apply
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          REPO: ${{ github.repository }}
+      - if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/voxel.py render
+        env: { REPO: "${{ github.repository }}" }
+      - name: commit
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "bxnnycraft[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "voxel: @${ISSUE_USER:-bot} ${MSG:-re-render}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 3; done
+        env:
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          MSG: ${{ steps.apply.outputs.msg }}
+      - if: github.event_name == 'issues'
+        run: |
+          if [ "$OK" = "true" ]; then
+            TEXT="✅ You $MSG. Thanks for building! It's live on https://github.com/$OWNER"
+          else
+            TEXT="❌ $MSG Open a new move from the map on https://github.com/$OWNER"
+          fi
+          gh issue comment "$NUM" --repo "$REPO" --body "$TEXT"
+          gh issue close "$NUM" --repo "$REPO" --reason completed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OK: ${{ steps.apply.outputs.ok }}
+          MSG: ${{ steps.apply.outputs.msg }}
+          NUM: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
