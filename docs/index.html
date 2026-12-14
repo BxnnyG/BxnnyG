@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bxnnycraft</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1026; font-family: ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace; color: #e6edf3; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 16px; top: 14px; pointer-events: none; text-shadow: 0 1px 3px #000a; }
+  #hud h1 { margin: 0 0 4px; font-size: 18px; }
+  #hud p { margin: 0; font-size: 13px; opacity: .85; }
+  #tip { position: fixed; pointer-events: none; padding: 6px 9px; border-radius: 6px; background: #0d1117e6; border: 1px solid #30363d; font-size: 13px; display: none; white-space: nowrap; }
+  #bar { position: fixed; right: 14px; top: 14px; display: flex; gap: 8px; }
+  button, a.btn { font: inherit; font-size: 13px; color: #e6edf3; background: #21262dd9; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+  button:hover, a.btn:hover { background: #30363d; }
+</style>
+</head>
+<body>
+<div id="hud"><h1>⛏️ bxnnycraft</h1><p id="stats">loading the world…</p><p>drag to turn · scroll to zoom · click a column to build</p></div>
+<div id="bar"><button id="tod">🌙 night</button><button id="spin">⏸ spin</button><a class="btn" id="back" href="#">↩ profile</a></div>
+<div id="tip"></div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const world = await (await fetch('world.json', { cache: 'no-store' })).json();
+const N = world.cols.length, REPO = world.repo, OWNER = REPO.split('/')[0];
+document.getElementById('stats').textContent = `${world.moves} moves so far`;
+document.getElementById('back').href = `https://github.com/${OWNER}`;
+
+// --- little 16×16 pixel textures, made on the fly ------------------------
+function tex(draw) {
+  const c = document.createElement('canvas'); c.width = c.height = 16;
+  const g = c.getContext('2d'); draw(g);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function noise(g, base, spread, seed = 1) {
+  let s = seed * 9301;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const k = 1 + (rnd() - .5) * spread;
+    const [r, gg, b] = base.map(v => Math.max(0, Math.min(255, v * k)));
+    g.fillStyle = `rgb(${r|0},${gg|0},${b|0})`; g.fillRect(x, y, 1, 1);
+  }
+}
+const T = {
+  grassTop: tex(g => noise(g, [111, 191, 74], .25, 2)),
+  grassSide: tex(g => { noise(g, [138, 90, 52], .25, 3); for (let x = 0; x < 16; x++) { const h = 3 + ((x * 7) % 3); g.fillStyle = '#5aa83a'; g.fillRect(x, 0, 1, h); } }),
+  dirt: tex(g => noise(g, [154, 106, 66], .3, 4)),
+  stone: tex(g => noise(g, [150, 155, 160], .3, 5)),
+  sand: tex(g => noise(g, [232, 214, 143], .12, 6)),
+  water: tex(g => noise(g, [59, 143, 232], .15, 7)),
+  woodSide: tex(g => { for (let x = 0; x < 16; x++) { g.fillStyle = x % 4 === 0 ? '#573b22' : '#6b4a2b'; g.fillRect(x, 0, 1, 16); } }),
+  woodTop: tex(g => { noise(g, [185, 138, 82], .1, 8); g.strokeStyle = '#8a6438'; g.strokeRect(3.5, 3.5, 9, 9); }),
+  leaves: tex(g => noise(g, [63, 154, 58], .55, 9)),
+  glass: tex(g => { g.clearRect(0, 0, 16, 16); g.strokeStyle = '#e8fbff'; g.strokeRect(.5, .5, 15, 15); g.fillStyle = '#ffffff'; g.fillRect(3, 3, 2, 1); g.fillRect(4, 4, 1, 1); }),
+  gold: tex(g => { noise(g, [255, 216, 74], .18, 10); g.fillStyle = '#fff8d0'; g.fillRect(3, 3, 2, 2); g.fillRect(10, 9, 2, 2); }),
+  tntSide: tex(g => { g.fillStyle = '#d94a3a'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#eee'; g.fillRect(0, 6, 16, 4); g.fillStyle = '#222'; g.font = 'bold 5px monospace'; g.fillText('TNT', 3, 10); }),
+  tntTop: tex(g => { noise(g, [217, 74, 58], .1, 11); g.fillStyle = '#333'; g.fillRect(7, 7, 2, 2); }),
+};
+const M = (map, extra = {}) => new THREE.MeshLambertMaterial({ map, ...extra });
+const MAT = {
+  grass: [M(T.grassSide), M(T.grassSide), M(T.grassTop), M(T.dirt), M(T.grassSide), M(T.grassSide)],
+  dirt: M(T.dirt), stone: M(T.stone), sand: M(T.sand),
+  water: M(T.water, { transparent: true, opacity: .7, depthWrite: false }),
+  wood: [M(T.woodSide), M(T.woodSide), M(T.woodTop), M(T.woodTop), M(T.woodSide), M(T.woodSide)],
+  leaves: M(T.leaves),
+  glass: M(T.glass, { transparent: true, opacity: .9, color: 0xd8f3ff, alphaTest: .01 }),
+  gold: M(T.gold, { emissive: 0x332200 }),
+  tnt: [M(T.tntSide), M(T.tntSide), M(T.tntTop), M(T.tntTop), M(T.tntSide), M(T.tntSide)],
+};
+
+// --- scene ---------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 200);
+const zoom = Math.max(1, 1.25 / (innerWidth / innerHeight));
+camera.position.set(N * 1.35 * zoom, N * 1.05 * zoom, N * 1.35 * zoom);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.2, 0);
+controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+controls.maxPolarAngle = Math.PI * .48; controls.minDistance = 6; controls.maxDistance = 40;
+
+const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x3a2a1a, 1.1);
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(-8, 14, -5); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+scene.add(hemi, sun);
+
+const box = new THREE.BoxGeometry(1, 1, 1);
+const cells = new THREE.Group(); scene.add(cells);
+const torches = [];
+const off = (N - 1) / 2;
+world.cols.forEach((row, x) => row.forEach((col, y) => col.forEach((b, z) => {
+  const px = x - off, pz = y - off, py = z + .5;
+  if (b === 'torch') {
+    const stick = new THREE.Mesh(new THREE.BoxGeometry(.14, .6, .14), new THREE.MeshLambertMaterial({ color: 0x7a5530 }));
+    stick.position.set(px, z + .3, pz);
+    const flame = new THREE.Mesh(new THREE.BoxGeometry(.18, .18, .18), new THREE.MeshBasicMaterial({ color: 0xffd36b }));
+    flame.position.set(px, z + .68, pz);
+    const light = new THREE.PointLight(0xffa040, 0, 7, 1.6); light.position.copy(flame.position);
+    stick.userData = flame.userData = { x, y };
+    cells.add(stick, flame); scene.add(light); torches.push({ light, flame });
+    return;
+  }
+  const m = new THREE.Mesh(box, MAT[b] || MAT.stone);
+  m.position.set(px, py, pz);
+  m.castShadow = b !== 'water' && b !== 'glass'; m.receiveShadow = true;
+  m.userData = { x, y };
+  cells.add(m);
+})));
+
+// x / y labels on the ground so the grid matches the README
+function label(text, x, z) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 32;
+  const g = c.getContext('2d'); g.fillStyle = '#9fb0d8'; g.font = '20px monospace'; g.textAlign = 'center'; g.fillText(text, 32, 22);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  s.scale.set(1, .5, 1); s.position.set(x, -.1, z); scene.add(s);
+}
+for (let i = 0; i < N; i++) { label('x' + i, i - off, -off - 1.1); label('y' + i, -off - 1.2, i - off); }
+
+// stars + an island base
+const stars = new THREE.Points(
+  new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
+    Array.from({ length: 900 }, () => (Math.random() - .5) * 140), 3)),
+  new THREE.PointsMaterial({ color: 0xffffff, size: .25 }));
+scene.add(stars);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(N * .78, N * .35, 2.2, 6), new THREE.MeshLambertMaterial({ color: 0x5a3d26 }));
+base.position.y = -1.1; base.rotation.y = Math.PI / 6; base.receiveShadow = true; scene.add(base);
+
+// --- day / night ---------------------------------------------------------
+let night = matchMedia('(prefers-color-scheme: dark)').matches;
+function setTime(n) {
+  night = n;
+  scene.background = new THREE.Color(n ? 0x0b1026 : 0x8fd3ff);
+  scene.fog = new THREE.Fog(scene.background, 30, 90);
+  hemi.intensity = n ? .25 : 1.1; sun.intensity = n ? .25 : 1.6;
+  sun.color.set(n ? 0x8899ff : 0xffffff);
+  stars.visible = n;
+  torches.forEach(t => t.light.intensity = n ? 6 : 0);
+  MAT.gold.emissive.set(n ? 0x664400 : 0x332200);
+  document.getElementById('tod').textContent = n ? '☀️ day' : '🌙 night';
+}
+setTime(night);
+document.getElementById('tod').onclick = () => setTime(!night);
+document.getElementById('spin').onclick = e => {
+  controls.autoRotate = !controls.autoRotate;
+  e.target.textContent = controls.autoRotate ? '⏸ spin' : '▶ spin';
+};
+
+// --- hover + click to build ----------------------------------------------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById('tip');
+const hl = new THREE.Mesh(new THREE.BoxGeometry(1.04, 1, 1.04), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .18, depthWrite: false }));
+hl.visible = false; scene.add(hl);
+let hovered = null, downAt = null;
+function pick(ev) {
+  mouse.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(cells.children)[0];
+  return hit ? hit.object.userData : null;
+}
+addEventListener('pointermove', ev => {
+  hovered = pick(ev);
+  if (!hovered) { hl.visible = false; tip.style.display = 'none'; return; }
+  const col = world.cols[hovered.x][hovered.y], h = col.length;
+  hl.visible = true; hl.scale.y = h + .04; hl.position.set(hovered.x - off, h / 2, hovered.y - off);
+  tip.style.display = 'block'; tip.style.left = ev.clientX + 14 + 'px'; tip.style.top = ev.clientY + 14 + 'px';
+  tip.textContent = `(${hovered.x}, ${hovered.y}) · ${col[h - 1] || 'empty'} · height ${h} · click to build`;
+});
+addEventListener('pointerdown', ev => downAt = [ev.clientX, ev.clientY]);
+addEventListener('pointerup', ev => {
+  if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 5) return;  // that was a drag
+  const p = pick(ev); if (!p) return;
+  open(`https://github.com/${REPO}/issues/new?template=voxel.yml&title=voxel+${p.x}%2C${p.y}&x=${p.x}&y=${p.y}`, '_blank', 'noopener');
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  torches.forEach((o, i) => { o.flame.scale.setScalar(1 + Math.sin(t * 18 + i) * .12); if (night) o.light.intensity = 5.5 + Math.sin(t * 13 + i * 2) * .8; });
+  MAT.water.opacity = .65 + Math.sin(t * 2) * .06;
+  controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

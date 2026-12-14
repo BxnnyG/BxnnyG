@@ -7,10 +7,12 @@
 ### ⛏️ bxnnycraft: build something here
 
 <!--VOXEL:START-->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/world-night.svg">
-  <img alt="bxnnycraft: a voxel world built by visitors" src="assets/world-day.svg" width="100%">
-</picture>
+<a href="https://bxnnyg.github.io/BxnnyG/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BxnnyG/BxnnyG/main/assets/world-night.svg?v=2-20261214221351">
+  <img alt="bxnnycraft: a voxel world built by visitors" src="https://raw.githubusercontent.com/BxnnyG/BxnnyG/main/assets/world-day.svg?v=2-20261214221351" width="100%">
+</picture></a>
+
+<p align="center"><a href="https://bxnnyg.github.io/BxnnyG/"><b>🎮 Open in 3D</b></a>: drag to turn, click a column to build</p>
 
 <details>
 <summary><b>🧱 Place a block</b> (click a tile, pick a block, submit)</summary>
