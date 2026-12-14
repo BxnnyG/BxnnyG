@@ -18,7 +18,7 @@
 </head>
 <body>
 <div id="hud"><h1>⛏️ bxnnycraft</h1><p id="stats">loading the world…</p><p>drag to turn · scroll to zoom · click a column to build</p></div>
-<div id="bar"><button id="tod">🌙 night</button><button id="spin">⏸ spin</button><a class="btn" id="back" href="#">↩ profile</a></div>
+<div id="bar"><button id="spin">⏸ spin</button><a class="btn" id="back" href="#">↩ profile</a></div>
 <div id="tip"></div>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -64,6 +64,10 @@ const T = {
   gold: tex(g => { noise(g, [255, 216, 74], .18, 10); g.fillStyle = '#fff8d0'; g.fillRect(3, 3, 2, 2); g.fillRect(10, 9, 2, 2); }),
   tntSide: tex(g => { g.fillStyle = '#d94a3a'; g.fillRect(0, 0, 16, 16); g.fillStyle = '#eee'; g.fillRect(0, 6, 16, 4); g.fillStyle = '#222'; g.font = 'bold 5px monospace'; g.fillText('TNT', 3, 10); }),
   tntTop: tex(g => { noise(g, [217, 74, 58], .1, 11); g.fillStyle = '#333'; g.fillRect(7, 7, 2, 2); }),
+  deep: tex(g => noise(g, [74, 75, 85], .25, 12)),
+  coal_ore: tex(g => { noise(g, [140, 143, 148], .25, 13); g.fillStyle = '#2a2a2a'; [[3,3],[9,5],[5,10],[11,11]].forEach(([x,y]) => g.fillRect(x, y, 2, 2)); }),
+  iron_ore: tex(g => { noise(g, [140, 143, 148], .25, 14); g.fillStyle = '#d8af93'; [[3,4],[10,3],[6,10],[12,12]].forEach(([x,y]) => g.fillRect(x, y, 2, 2)); }),
+  diamond_ore: tex(g => { noise(g, [140, 143, 148], .25, 15); g.fillStyle = '#5ee8e0'; [[3,4],[10,3],[6,10],[12,12]].forEach(([x,y]) => g.fillRect(x, y, 2, 2)); }),
 };
 const M = (map, extra = {}) => new THREE.MeshLambertMaterial({ map, ...extra });
 const MAT = {
@@ -74,6 +78,8 @@ const MAT = {
   leaves: M(T.leaves),
   glass: M(T.glass, { transparent: true, opacity: .9, color: 0xd8f3ff, alphaTest: .01 }),
   gold: M(T.gold, { emissive: 0x332200 }),
+  deep: M(T.deep), coal_ore: M(T.coal_ore), iron_ore: M(T.iron_ore),
+  diamond_ore: M(T.diamond_ore, { emissive: 0x0a3a38 }),
   tnt: [M(T.tntSide), M(T.tntSide), M(T.tntTop), M(T.tntTop), M(T.tntSide), M(T.tntSide)],
 };
 
@@ -89,9 +95,9 @@ const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 200
 const zoom = Math.max(1, 1.25 / (innerWidth / innerHeight));
 camera.position.set(N * 1.35 * zoom, N * 1.05 * zoom, N * 1.35 * zoom);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.2, 0);
+controls.target.set(0, -.5, 0);
 controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
-controls.maxPolarAngle = Math.PI * .48; controls.minDistance = 6; controls.maxDistance = 40;
+controls.maxPolarAngle = Math.PI * .72; controls.minDistance = 6; controls.maxDistance = 40;
 
 const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x3a2a1a, 1.1);
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -123,6 +129,31 @@ world.cols.forEach((row, x) => row.forEach((col, y) => col.forEach((b, z) => {
   cells.add(m);
 })));
 
+// the rock the island hangs from
+(world.under || []).forEach((row, x) => row.forEach((col, y) => col.forEach((b, k) => {
+  const m = new THREE.Mesh(box, MAT[b] || MAT.stone);
+  m.position.set(x - off, -k - .5, y - off); m.receiveShadow = true;
+  scene.add(m);
+})));
+// water on the rim spills over the edge
+const fallTex = tex(g => { for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) { g.fillStyle = ['#3a7fe0','#5a9cf0','#2f6fd0','#9cc8ff'][(x * 7 + y * 3 + (x * y) % 5) % 4]; g.fillRect(x, y, 1, 1); } });
+fallTex.wrapT = THREE.RepeatWrapping; fallTex.repeat.set(1, 7);
+const falls = [];
+world.cols.forEach((row, x) => row.forEach((col, y) => {
+  if (!col.length || col[col.length - 1] !== 'water') return;
+  const top = col.length - 1;
+  [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => {
+    const nx = x + dx, ny = y + dy;
+    if (nx >= 0 && nx < N && ny >= 0 && ny < N) return;
+    const mat = new THREE.MeshBasicMaterial({ map: fallTex, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false,
+      alphaMap: (() => { const c = document.createElement('canvas'); c.width = 1; c.height = 64; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 1, 64); return new THREE.CanvasTexture(c); })() });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 7), mat);
+    plane.position.set(x - off + dx * .53, top - 3.5, y - off + dy * .53);
+    plane.rotation.y = dx ? Math.PI / 2 : 0;
+    scene.add(plane); falls.push(fallTex);
+  });
+}));
+
 // x / y labels on the ground so the grid matches the README
 function label(text, x, z) {
   const c = document.createElement('canvas'); c.width = 64; c.height = 32;
@@ -131,6 +162,7 @@ function label(text, x, z) {
   s.scale.set(1, .5, 1); s.position.set(x, -.1, z); scene.add(s);
 }
 for (let i = 0; i < N; i++) { label('x' + i, i - off, -off - 1.1); label('y' + i, -off - 1.2, i - off); }
+scene.children.filter(o => o.isSprite).forEach(s => s.position.y = .02);
 
 // stars + an island base
 const stars = new THREE.Points(
@@ -139,23 +171,21 @@ const stars = new THREE.Points(
   new THREE.PointsMaterial({ color: 0xffffff, size: .25 }));
 scene.add(stars);
 const base = new THREE.Mesh(new THREE.CylinderGeometry(N * .78, N * .35, 2.2, 6), new THREE.MeshLambertMaterial({ color: 0x5a3d26 }));
-base.position.y = -1.1; base.rotation.y = Math.PI / 6; base.receiveShadow = true; scene.add(base);
+base.position.y = -1.1; base.rotation.y = Math.PI / 6; base.receiveShadow = true; // base not needed: the island has its own rock
 
 // --- day / night ---------------------------------------------------------
-let night = matchMedia('(prefers-color-scheme: dark)').matches;
+let night = true;
 function setTime(n) {
   night = n;
-  scene.background = new THREE.Color(n ? 0x0b1026 : 0x8fd3ff);
+  scene.background = new THREE.Color(n ? 0x070b1c : 0x8fd3ff);
   scene.fog = new THREE.Fog(scene.background, 30, 90);
-  hemi.intensity = n ? .25 : 1.1; sun.intensity = n ? .25 : 1.6;
+  hemi.intensity = n ? .45 : 1.1; sun.intensity = n ? .55 : 1.6;
   sun.color.set(n ? 0x8899ff : 0xffffff);
   stars.visible = n;
   torches.forEach(t => t.light.intensity = n ? 6 : 0);
   MAT.gold.emissive.set(n ? 0x664400 : 0x332200);
-  document.getElementById('tod').textContent = n ? '☀️ day' : '🌙 night';
 }
 setTime(night);
-document.getElementById('tod').onclick = () => setTime(!night);
 document.getElementById('spin').onclick = e => {
   controls.autoRotate = !controls.autoRotate;
   e.target.textContent = controls.autoRotate ? '⏸ spin' : '▶ spin';
@@ -191,11 +221,19 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+const flies = new THREE.Points(
+  new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
+    Array.from({ length: 40 * 3 }, (_, i) => i % 3 === 1 ? Math.random() * 5 - 1 : (Math.random() - .5) * 13), 3)),
+  new THREE.PointsMaterial({ color: 0xd8ff7a, size: .12, transparent: true, opacity: .9 }));
+scene.add(flies);
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const t = clock.getElapsedTime();
   torches.forEach((o, i) => { o.flame.scale.setScalar(1 + Math.sin(t * 18 + i) * .12); if (night) o.light.intensity = 5.5 + Math.sin(t * 13 + i * 2) * .8; });
   MAT.water.opacity = .65 + Math.sin(t * 2) * .06;
+  fallTex.offset.y = (t * 1.6) % 1;
+  flies.rotation.y = t * .05; flies.position.y = Math.sin(t * .7) * .25;
+  flies.material.opacity = .6 + Math.sin(t * 3) * .3;
   controls.update(); renderer.render(scene, camera);
 });
 </script>
