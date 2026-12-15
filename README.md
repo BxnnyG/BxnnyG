@@ -1,7 +1,7 @@
 <!--VOXEL:START-->
-<a href="https://bxnnyg.github.io/BxnnyG/"><img src="https://raw.githubusercontent.com/BxnnyG/BxnnyG/main/assets/world.svg?v=3-20261215225919" width="100%" alt="bxnnycraft: a floating voxel island anyone can build on"></a>
+<a href="https://bxnnyg.github.io/BxnnyG/"><img src="https://raw.githubusercontent.com/BxnnyG/BxnnyG/main/assets/world.svg?v=4-20261215230022" width="100%" alt="bxnnycraft: a floating voxel island anyone can build on"></a>
 
-<p align="center"><sub><b>B X N N Y C R A F T</b> · an island anyone can build on · <a href="https://bxnnyg.github.io/BxnnyG/"><b>walk around in 3D ↗</b></a> · last: <a href="https://github.com/ungenickt-de">@ungenickt-de</a> dug up leaves at (2, 2)</sub></p>
+<p align="center"><sub><b>B X N N Y C R A F T</b> · an island anyone can build on · <a href="https://bxnnyg.github.io/BxnnyG/"><b>walk around in 3D ↗</b></a> · last: <a href="https://github.com/ungenickt-de">@ungenickt-de</a> dug up wood at (2, 2)</sub></p>
 
 <details>
 <summary><sub><b>place a block</b>: pick a tile, choose a block, submit the issue</sub></summary>
@@ -18,7 +18,7 @@
 | y6 | [🟦](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+0%2C6&x=0&y=6) | [🟦](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+1%2C6&x=1&y=6) | [🟦](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+2%2C6&x=2&y=6) | [🟨](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+3%2C6&x=3&y=6) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+4%2C6&x=4&y=6) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+5%2C6&x=5&y=6) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+6%2C6&x=6&y=6) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+7%2C6&x=7&y=6) |
 | y7 | [🟦](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+0%2C7&x=0&y=7) | [🟦](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+1%2C7&x=1&y=7) | [🟨](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+2%2C7&x=2&y=7) | [🟨](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+3%2C7&x=3&y=7) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+4%2C7&x=4&y=7) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+5%2C7&x=5&y=7) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+6%2C7&x=6&y=7) | [🟩](https://github.com/BxnnyG/BxnnyG/issues/new?template=voxel.yml&title=voxel+7%2C7&x=7&y=7) |
 
-<sub>🟩 grass 🟫 dirt ⬜ stone 🟨 sand 🟦 water 🪵 wood 🌳 leaves 🧊 glass 🟧 gold 🔥 torch 🧨 tnt<br>🧨 TNT clears the top of the 3×3 around it. Top builders: @BxnnyG (2) · @ungenickt-de (1)</sub>
+<sub>🟩 grass 🟫 dirt ⬜ stone 🟨 sand 🟦 water 🪵 wood 🌳 leaves 🧊 glass 🟧 gold 🔥 torch 🧨 tnt<br>🧨 TNT clears the top of the 3×3 around it. Top builders: @BxnnyG (2) · @ungenickt-de (2)</sub>
 
 </details>
 <!--VOXEL:END-->
