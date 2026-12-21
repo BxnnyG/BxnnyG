@@ -46,11 +46,11 @@ I build tools for the things I run myself: self-hosted servers, my home network,
 <sub><b>recently pushed</b></sub>
 
 <!--ACTIVITY:START-->
-- `  4 d ago` · **[superhet](https://github.com/BxnnyG/superhet)**
+- `  5 d ago` · **[superhet](https://github.com/BxnnyG/superhet)**
 - `  6 d ago` · **[sordino](https://github.com/BxnnyG/sordino)** — Virtual microphone with AI noise suppression for PipeWire (Linux). One switch, clean voice.
 - ` 32 d ago` · **[matrixctrl](https://github.com/BxnnyG/matrixctrl)** — Day-2 admin UI for self-hosted Matrix / Element Server Suite — config, Helm upgrades that keep your patches, and admin-only Matrix login.
-- ` 32 d ago` · **[ansible-control-plane](https://github.com/BxnnyG/ansible-control-plane)**
-- ` 33 d ago` · **[mc-horizon-zoom](https://github.com/BxnnyG/mc-horizon-zoom)** — Smooth zoom for Horizon: hold a key, scroll for more, eased transitions.
+- ` 33 d ago` · **[ansible-control-plane](https://github.com/BxnnyG/ansible-control-plane)**
+- ` 34 d ago` · **[mc-horizon-zoom](https://github.com/BxnnyG/mc-horizon-zoom)** — Smooth zoom for Horizon: hold a key, scroll for more, eased transitions.
 <!--ACTIVITY:END-->
 
 <p align="right"><sub><a href="https://bxnny.de">bxnny.de</a></sub></p>
